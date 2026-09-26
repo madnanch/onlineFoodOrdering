@@ -37,7 +37,18 @@ def restaurant_list(request):
 def restaurant_detail(request, pk):
     restaurant = get_object_or_404(Restaurant, pk=pk)
     menu_items = restaurant.menu_items.filter(is_available=True)
-    return render(request, 'food_app/restaurant_detail.html', {'restaurant': restaurant, 'menu_items': menu_items})
+    user_favorites = []
+    if request.user.is_authenticated:
+        user_favorites = Favorite.objects.filter(user=request.user).values_list('menu_item_id', flat=True)
+    return render(request, 'food_app/restaurant_detail.html', {'restaurant': restaurant, 'menu_items': menu_items, 'user_favorites': user_favorites})
+
+@login_required
+def toggle_favorite(request, item_id):
+    menu_item = get_object_or_404(MenuItem, pk=item_id)
+    favorite, created = Favorite.objects.get_or_create(user=request.user, menu_item=menu_item)
+    if not created:
+        favorite.delete()
+    return redirect('restaurant_detail', pk=menu_item.restaurant.pk)
 
 @login_required
 def add_to_cart(request, item_id):
