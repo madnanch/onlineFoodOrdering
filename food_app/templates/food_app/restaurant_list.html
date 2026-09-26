@@ -6,6 +6,9 @@
     {% for restaurant in restaurants %}
     <div class="col">
         <div class="card h-100 shadow-sm">
+            {% if restaurant.image_url %}
+            <img src="{{ restaurant.image_url }}" class="card-img-top" alt="{{ restaurant.name }}" style="height: 200px; object-fit: cover;">
+            {% endif %}
             <div class="card-body">
                 <h5 class="card-title">{{ restaurant.name }}</h5>
                 <p class="card-text text-muted">{{ restaurant.description|truncatewords:20 }}</p>
